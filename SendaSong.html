@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Needed so YouTube accepts the embed (fixes "Error 153") -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>sendasong</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e6e6e8; --accent:#1d1d1f;
+    --kid:"Gaegu","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;
+    --ui:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111; --ink:#f2f2f2; --muted:#9a9aa0; --line:#2a2a2e; --accent:#f2f2f2; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--ui);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+  .logo{font-family:var(--kid);font-size:30px;font-weight:700;letter-spacing:1px;transform:rotate(-2deg)}
+  nav{display:flex;gap:22px}
+  nav button{background:none;border:0;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;padding:4px 0;border-bottom:2px solid transparent}
+  nav button.on{border-color:var(--ink)}
+  main{max-width:640px;margin:0 auto;padding:44px 20px 80px}
+  .view{display:none}.view.on{display:block}
+  h2{font-weight:400;font-size:20px;text-align:center;margin:0 0 6px}
+  .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 0 28px}
+  label{display:block;font-size:14px;color:var(--muted);margin:18px 0 6px}
+  input,textarea{width:100%;padding:12px 14px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+  textarea{font-family:var(--kid);font-size:24px;line-height:1.3;min-height:150px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.row{grid-template-columns:1fr}}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .check input{width:auto}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .send{margin-top:26px;width:100%;padding:14px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-size:16px;cursor:pointer}
+  .send:focus-visible{outline:3px solid var(--muted);outline-offset:2px}
+  .err{color:#c0392b;font-size:14px;margin-top:12px;min-height:18px;text-align:center}
+  .warn{background:#fff4d6;color:#5b4300;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:22px;display:none}
+
+  /* players */
+  .player{max-width:480px;margin:0 auto 26px}
+  .player iframe{display:block;width:100%;border:0;border-radius:12px;background:#222}
+  .player.spotify iframe{height:152px}
+  .player.youtube iframe{aspect-ratio:16/9;height:auto}
+  .player .alt{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+  #preview{margin-top:18px}
+  #preview .player{margin-bottom:0}
+
+  /* message cards */
+  .card{border-bottom:1px solid var(--line);padding:34px 0;text-align:center}
+  .card:last-child{border:0}
+  .meta{font-size:14px;color:var(--muted);margin-bottom:18px}
+  .meta strong{color:var(--ink);font-weight:500}
+  .also{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .note{font-family:var(--kid);font-size:27px;line-height:1.35;white-space:pre-wrap;word-break:break-word;margin:0}
+  .note span{display:inline-block}
+  .when{font-size:12px;color:var(--muted);margin-top:16px}
+  .empty{text-align:center;color:var(--muted);padding:50px 0}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">sendasong</div>
+  <nav>
+    <button data-v="submit" class="on">Submit</button>
+    <button data-v="browse">Browse</button>
+    <button data-v="history">History</button>
+    <button data-v="support">Support</button>
+  </nav>
+</header>
+
+<main>
+  <div class="warn" id="warn">
+    YouTube players only work when this page is opened from a web address (https:// or http://localhost).
+    Opened as a local file, YouTube shows "Error 153". Spotify still works.
+  </div>
+
+  <!-- SUBMIT -->
+  <section id="submit" class="view on">
+    <h2>Send someone a song</h2>
+    <p class="sub">Add a song and a few words. Everyone can read it on Browse.</p>
+
+    <div class="row">
+      <div>
+        <label for="from">From</label>
+        <input id="from" maxlength="30" placeholder="Your name (optional)">
+      </div>
+      <div>
+        <label for="to">To</label>
+        <input id="to" maxlength="30" placeholder="Who is it for?">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="anon"> Send anonymously</label>
+
+    <label for="link">Song link</label>
+    <input id="link" type="url" placeholder="Paste a Spotify or YouTube link" autocomplete="off">
+    <div class="hint">Paste the link and the song loads right here, so you can hear it before sending.</div>
+    <div id="preview"></div>
+
+    <label for="msg">Your message</label>
+    <textarea id="msg" maxlength="400" placeholder="Write what you can't say out loud..."></textarea>
+    <div class="hint"><span id="count">0</span>/400</div>
+
+    <div class="err" id="err" role="alert"></div>
+    <button class="send" id="sendBtn">Send the song</button>
+  </section>
+
+  <!-- BROWSE -->
+  <section id="browse" class="view">
+    <h2>Hello,</h2>
+    <p class="sub">There are people sending songs. Maybe one is for you :)</p>
+    <div id="feed"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="view">
+    <h2>Your history</h2>
+    <p class="sub">Songs you sent from this device.</p>
+    <div id="mine"></div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section id="support" class="view">
+    <h2>Support</h2>
+    <p class="sub">Messages are public. Don't share private info like phone numbers or addresses.<br>Be kind. Rude or harmful messages may be removed.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STORAGE
+   Messages are saved in this browser (localStorage) so the page
+   works on its own. For a REAL public feed that every visitor
+   sees, replace loadAll() and saveOne() with calls to your
+   backend (Firebase, Supabase, your own API, etc.).
+   ============================================================ */
+const KEY_ALL = "sendasong_public";
+const KEY_MINE = "sendasong_mine";
+
+function read(k){ try{ return JSON.parse(localStorage.getItem(k)) || []; }catch(e){ return []; } }
+function write(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+async function loadAll(){ return read(KEY_ALL); }          // <- swap for fetch('/api/messages')
+async function saveOne(m){                                  // <- swap for fetch('/api/messages',{method:'POST',...})
+  const all = read(KEY_ALL); all.unshift(m); write(KEY_ALL, all.slice(0,200));
+  const mine = read(KEY_MINE); mine.unshift(m); write(KEY_MINE, mine);
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+
+/* YouTube refuses embeds from local files (no web address = Error 153) */
+const isWeb = /^https?:$/.test(location.protocol);
+if(!isWeb) $("warn").style.display = "block";
+
+/* ---------- link -> embed ---------- */
+/* Returns {type, src, watch} or null if the link isn't supported */
+function parseSong(raw){
+  let u;
+  try{ u = new URL(raw.trim()); }catch(e){ return null; }
+  if(!/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.replace(/^www\./,"").replace(/^m\./,"");
+
+  // Spotify: track / album / playlist / episode / show / artist (optional /intl-xx/)
+  if(host === "open.spotify.com"){
+    const m = u.pathname.match(/\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+    if(m) return { type:"spotify", src:`https://open.spotify.com/embed/${m[1]}/${m[2]}`, watch:`https://open.spotify.com/${m[1]}/${m[2]}` };
+    return null;
+  }
+
+  // YouTube
+  let id = null;
+  if(host === "youtu.be"){
+    id = u.pathname.slice(1).split("/")[0];
+  } else if(host === "youtube.com" || host === "music.youtube.com"){
+    if(u.pathname === "/watch") id = u.searchParams.get("v");
+    else {
+      const m = u.pathname.match(/^\/(embed|shorts|live|v)\/([A-Za-z0-9_-]{6,})/);
+      if(m) id = m[2];
+    }
+  }
+  if(id && /^[A-Za-z0-9_-]{6,20}$/.test(id)){
+    return { type:"youtube", id, src:`https://www.youtube.com/embed/${id}`, watch:`https://www.youtube.com/watch?v=${id}` };
+  }
+  return null;
+}
+
+/* autoplay=true is used for the preview right after pasting */
+function playerHTML(link, autoplay){
+  const s = parseSong(link);
+  if(!s) return "";
+  let src = s.src;
+  if(s.type === "youtube"){
+    const p = new URLSearchParams({ rel:"0", playsinline:"1" });
+    if(autoplay) p.set("autoplay","1");
+    if(isWeb) p.set("origin", location.origin);
+    src += "?" + p.toString();
+  }
+  const allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  const alt = s.type === "youtube"
+    ? `<a class="alt" href="${esc(s.watch)}" target="_blank" rel="noopener noreferrer">Not playing? Watch on YouTube</a>` : "";
+  return `<div class="player ${s.type}">
+    <iframe src="${esc(src)}" title="Song player" loading="lazy" allow="${allow}"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>${alt}
+  </div>`;
+}
+
+/* wobbly handwriting: each word gets a small random tilt and size */
+function kidText(text){
+  return esc(text).split(/(\s+)/).map(w=>{
+    if(!w.trim()) return w;
+    const r = (Math.random()*4-2).toFixed(1);
+    const y = (Math.random()*6-3).toFixed(1);
+    const s = (0.92+Math.random()*0.2).toFixed(2);
+    return `<span style="transform:translateY(${y}px) rotate(${r}deg);font-size:${s}em">${w}</span>`;
+  }).join("");
+}
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return "just now";
+  if(s<3600) return Math.floor(s/60)+" min ago";
+  if(s<86400) return Math.floor(s/3600)+" h ago";
+  return Math.floor(s/86400)+" d ago";
+}
+
+function messageCard(m){
+  const from = m.anon ? "Anonymous" : (m.from || "Anonymous");
+  const to = m.to || "someone";
+  return `<article class="card">
+    <div class="meta"><strong>${esc(from)}</strong> sent a song to <strong>${esc(to)}</strong></div>
+    ${playerHTML(m.link, false)}
+    <p class="also">Also, here's a message from the sender:</p>
+    <p class="note">${kidText(m.msg)}</p>
+    <div class="when">${timeAgo(m.ts)}</div>
+  </article>`;
+}
+
+/* ---------- views ---------- */
+async function renderFeed(){
+  const all = await loadAll();
+  $("feed").innerHTML = all.length ? all.map(messageCard).join("") : `<div class="empty">No songs yet. Be the first to send one.</div>`;
+}
+function renderMine(){
+  const mine = read(KEY_MINE);
+  $("mine").innerHTML = mine.length ? mine.map(messageCard).join("") : `<div class="empty">You haven't sent anything yet.</div>`;
+}
+function show(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on", s.id===v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  if(v!=="submit") $("preview").innerHTML = "";          // stop the preview audio when leaving
+  if(v==="browse") renderFeed();
+  if(v==="history") renderMine();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.v)));
+
+/* ---------- form ---------- */
+$("msg").addEventListener("input",()=>{ $("count").textContent = $("msg").value.length; });
+$("anon").addEventListener("change",()=>{ $("from").disabled=$("anon").checked; if($("anon").checked) $("from").value=""; });
+
+/* Live preview: as soon as a valid link is pasted, the player loads and starts */
+let lastPreview = "";
+function updatePreview(){
+  const v = $("link").value.trim();
+  if(v === lastPreview) return;
+  lastPreview = v;
+  const box = $("preview");
+  if(!v){ box.innerHTML = ""; $("err").textContent = ""; return; }
+  if(parseSong(v)){
+    $("err").textContent = "";
+    box.innerHTML = playerHTML(v, true);
+  } else {
+    box.innerHTML = "";
+  }
+}
+$("link").addEventListener("input", updatePreview);
+$("link").addEventListener("paste", () => setTimeout(updatePreview, 0));
+
+$("sendBtn").addEventListener("click", async ()=>{
+  const err=$("err"); err.textContent="";
+  const link=$("link").value.trim(), msg=$("msg").value.trim();
+  if(!link){ err.textContent="Paste a Spotify or YouTube link."; return; }
+  if(!parseSong(link)){ err.textContent="That link isn't supported. Use a Spotify or YouTube song link."; return; }
+  if(!msg){ err.textContent="Write a short message to go with the song."; return; }
+
+  const m = {
+    id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    from: $("from").value.trim(), to: $("to").value.trim(),
+    anon: $("anon").checked || !$("from").value.trim(),
+    link, msg, ts: Date.now()
+  };
+  await saveOne(m);
+  ["from","to","link","msg"].forEach(i=>$(i).value="");
+  lastPreview = ""; $("preview").innerHTML = "";
+  $("anon").checked=false; $("from").disabled=false; $("count").textContent="0";
+  toast("Song sent!");
+  show("browse");
+});
+</script>
+</body>
+</html>
