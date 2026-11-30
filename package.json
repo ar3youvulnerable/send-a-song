@@ -1,0 +1,16 @@
+{
+  "name": "send-a-song",
+  "version": "1.0.0",
+  "description": "Send someone a song with a handwritten-style message",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "test": "echo \"No tests specified\""
+  },
+  "keywords": ["music", "messaging", "spotify", "youtube"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.12"
+  }
+}
