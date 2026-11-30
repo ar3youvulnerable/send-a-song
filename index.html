@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Needed so YouTube accepts the embed (fixes "Error 153") -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>I am Vulnerable</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Outfit:wght@300;400;500&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e6e6e8; --accent:#1d1d1f;
+    --kid:"Gaegu","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;
+    --ui:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --type:"Courier Prime","Courier New",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111; --ink:#f2f2f2; --muted:#9a9aa0; --line:#2a2a2e; --accent:#f2f2f2; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--ui);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+  .logo{font-family:var(--kid);font-size:30px;font-weight:700;letter-spacing:1px;transform:rotate(-2deg)}
+  nav{display:flex;gap:22px}
+  nav button{background:none;border:0;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;padding:4px 0;border-bottom:2px solid transparent}
+  nav button.on{border-color:var(--ink)}
+  main{max-width:640px;margin:0 auto;padding:44px 20px 80px}
+  .view{display:none}.view.on{display:block}
+  h2{font-weight:400;font-size:20px;text-align:center;margin:0 0 6px}
+  .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 0 28px}
+  label{display:block;font-size:14px;color:var(--muted);margin:18px 0 6px}
+  input,textarea{width:100%;padding:12px 14px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+  textarea{font-family:var(--kid);font-size:24px;line-height:1.3;min-height:150px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.row{grid-template-columns:1fr}}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .check input{width:auto}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .send{margin-top:26px;width:100%;padding:14px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-size:16px;cursor:pointer}
+  .send:focus-visible{outline:3px solid var(--muted);outline-offset:2px}
+  .err{color:#c0392b;font-size:14px;margin-top:12px;min-height:18px;text-align:center}
+  .warn{background:#fff4d6;color:#5b4300;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:22px;display:none}
+
+  /* players */
+  .player{max-width:480px;margin:0 auto 26px}
+  .player iframe{display:block;width:100%;border:0;border-radius:12px;background:#222}
+  .player.spotify iframe{height:152px}
+  .player.youtube iframe{aspect-ratio:16/9;height:auto}
+  .player .alt{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+  #preview{margin-top:18px}
+  #preview .player{margin-bottom:0}
+
+  /* message cards: black */
+  .card{
+    --ink:#f2f2f2; --muted:#a0a0a8; --line:#33333a;
+    background:#0b0b0c;color:var(--ink);border-radius:20px;border:1px solid #26262b;
+    padding:30px 20px 0;margin:0 0 30px;text-align:center;
+    box-shadow:0 6px 22px rgba(0,0,0,.28);
+    scroll-margin-top:20px;
+  }
+  .card.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,60%{box-shadow:0 0 0 3px #3b82c4,0 6px 22px rgba(0,0,0,.28)}100%{box-shadow:0 6px 22px rgba(0,0,0,.28)}}
+  .meta{font-size:14px;color:var(--muted);margin-bottom:18px}
+  .meta strong{color:var(--ink);font-weight:500}
+  .also{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .note{font-family:var(--kid);font-size:27px;line-height:1.35;white-space:pre-wrap;word-break:break-word;margin:0 0 26px}
+  .note span{display:inline-block}
+
+  /* card footer, typewriter style */
+  .foot{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;
+    border-top:1px dashed var(--line);padding:14px 4px 16px;
+    font-family:var(--type);font-size:14px;letter-spacing:.04em;color:var(--muted);
+  }
+  .foot .item,.foot button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .foot button{background:none;border:0;padding:6px 4px;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border-radius:8px}
+  .foot button:hover{color:var(--ink)}
+  .foot button:focus-visible{outline:2px solid var(--ink)}
+  .foot svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .foot .dot{opacity:.5}
+  .foot .like.on{color:#d6455d}
+  .foot .like.on svg{fill:#d6455d}
+  .foot .likes{min-width:1ch}
+
+  /* history: tabs, badges, options */
+  .tabs{display:flex;justify-content:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  #histHint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
+  .card{position:relative}
+  #mine .card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .optbtn{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+  .optbtn:hover{color:var(--ink)}
+  .optbtn:focus-visible{outline:2px solid var(--ink)}
+  .badges{font-family:var(--type);font-size:12px;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+
+  /* long-press sheet */
+  .sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .sheet .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+  .sheet .panel{position:relative;width:100%;max-width:480px;background:#1b1b1e;color:#f2f2f2;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+  .sheet .grab{width:40px;height:4px;border-radius:2px;background:#444;margin:4px auto 8px}
+  .sheet button{font:inherit;font-size:16px;padding:14px;border:0;border-radius:12px;background:#2a2a2e;color:#f2f2f2;cursor:pointer;text-align:left}
+  .sheet button small{display:block;font-size:12.5px;color:#a0a0a8;margin-top:2px}
+  .sheet .cancel{background:none;text-align:center;color:#a0a0a8}
+  .sheet button:focus-visible{outline:2px solid #fff}
+
+  /* search by recipient */
+  .searchbar{position:relative;max-width:420px;margin:0 auto 10px}
+  .searchbar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+  .searchbar input{padding-left:42px;padding-right:40px;border-radius:999px}
+  .searchbar .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;display:none}
+  .searchbar .clear.show{display:block}
+  .searchbar .clear:focus-visible{outline:2px solid var(--ink)}
+  .results{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px;min-height:18px}
+  .empty{text-align:center;color:var(--muted);padding:50px 0}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+  .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}.card.flash{animation:none}}
+</style>
+<script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo">I'm Vulnerable</div>
+  <nav>
+    <button data-v="submit" class="on">Submit</button>
+    <button data-v="browse">Browse</button>
+    <button data-v="history">History</button>
+    <button data-v="support">Support</button>
+  </nav>
+</header>
+
+<main>
+  <div class="warn" id="warn">
+    YouTube players only work when this page is opened from a web address (https:// or http://localhost).
+    Opened as a local file, YouTube shows "Error 153". Spotify still works.
+  </div>
+
+  <!-- SUBMIT -->
+  <section id="submit" class="view on">
+    <h2>Send them a message.</h2>
+    <p class="sub">Write a few words, and add a song if you want. Everyone can read it on Browse.</p>
+
+    <div class="row">
+      <div>
+        <label for="from">From</label>
+        <input id="from" maxlength="30" placeholder="Your name (optional)">
+      </div>
+      <div>
+        <label for="to">To</label>
+        <input id="to" maxlength="30" placeholder="Who is it for?">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="anon"> Send anonymously</label>
+
+    <label for="link">Song link (optional)</label>
+    <input id="link" type="url" placeholder="Paste a Spotify or YouTube link" autocomplete="off">
+    <div class="hint">Skip it to send just a message. If you paste a link, the song loads right here so you can hear it first.</div>
+    <div id="preview"></div>
+
+    <label for="msg">Your message</label>
+    <textarea id="msg" maxlength="400" placeholder="Write what you can't say out loud..."></textarea>
+    <div class="hint"><span id="count">0</span>/400</div>
+
+    <div class="err" id="err" role="alert"></div>
+    <button class="send" id="sendBtn">Send it</button>
+  </section>
+
+  <!-- BROWSE -->
+  <section id="browse" class="view">
+    <h2>Hello,</h2>
+    <p class="sub">There are people sending songs. Maybe one is for you :)</p>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Type a name to find your songs" autocomplete="off" aria-label="Search by recipient name">
+      <button type="button" class="clear" id="clearSearch" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="results" id="results" aria-live="polite"></div>
+    <div id="feed"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="view">
+    <h2>Your history</h2>
+    <p class="sub">Messages you sent from this device.</p>
+    <div class="tabs" id="tabs">
+      <button type="button" data-t="sent">Sent</button>
+      <button type="button" data-t="archived">Archived</button>
+    </div>
+    <div id="histHint"></div>
+    <div id="mine"></div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section id="support" class="view">
+    <h2>Support</h2>
+    <p class="sub">Messages are public. Don't share private info like phone numbers or addresses.<br>Be kind. Rude or harmful messages may be removed. 
+Big thanks to my beautiful Kai and to my friends. Bao, Syd, Charm, and Ceinna.</p>
+  </section>
+</main>
+<div class="sheet" id="sheet" hidden>
+  <div class="backdrop" id="shBack"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Message options">
+    <div class="grab"></div>
+    <button type="button" id="shArchive"></button>
+    <button type="button" id="shPrivacy"></button>
+    <button type="button" id="shCancel" class="cancel">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   STORAGE
+   Messages are saved in this browser (localStorage) so the page
+   works on its own. For a REAL public feed that every visitor
+   sees, replace loadAll(), saveOne() and patchOne() with calls
+   to your backend (Firebase, Supabase, your own API, etc.).
+   Reads and likes are counted per message the same way.
+   ============================================================ */
+const KEY_ALL = "vulnerable_public";
+const KEY_MINE = "vulnerable_mine";
+const KEY_SEEN = "vulnerable_seen";     // messages this device already counted as a read
+const KEY_LIKED = "vulnerable_liked";   // messages this device liked
+
+function read(k){ try{ return JSON.parse(localStorage.getItem(k)) || []; }catch(e){ return []; } }
+function write(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+async function loadAll(){ return read(KEY_ALL); }          // <- swap for fetch('/api/messages')
+async function saveOne(m){                                  // <- swap for fetch('/api/messages',{method:'POST',...})
+  const all = read(KEY_ALL); all.unshift(m); write(KEY_ALL, all.slice(0,200));
+  const mine = read(KEY_MINE); mine.unshift(m); write(KEY_MINE, mine);
+}
+/* change one message (reads / likes) everywhere it is stored */
+function patchOne(id, fn){                                  // <- swap for fetch('/api/messages/'+id,{method:'PATCH',...})
+  [KEY_ALL, KEY_MINE].forEach(k=>{
+    const list = read(k); const m = list.find(x=>x.id===id);
+    if(m){ fn(m); write(k, list); }
+  });
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
+
+/* YouTube refuses embeds from local files (no web address = Error 153) */
+const isWeb = /^https?:$/.test(location.protocol);
+if(!isWeb) $("warn").style.display = "block";
+
+/* ---------- link -> embed ---------- */
+function parseSong(raw){
+  let u;
+  try{ u = new URL(raw.trim()); }catch(e){ return null; }
+  if(!/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.replace(/^www\./,"").replace(/^m\./,"");
+
+  if(host === "open.spotify.com"){
+    const m = u.pathname.match(/\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+    if(m) return { type:"spotify", src:`https://open.spotify.com/embed/${m[1]}/${m[2]}`, watch:`https://open.spotify.com/${m[1]}/${m[2]}` };
+    return null;
+  }
+
+  let id = null;
+  if(host === "youtu.be"){
+    id = u.pathname.slice(1).split("/")[0];
+  } else if(host === "youtube.com" || host === "music.youtube.com"){
+    if(u.pathname === "/watch") id = u.searchParams.get("v");
+    else {
+      const m = u.pathname.match(/^\/(embed|shorts|live|v)\/([A-Za-z0-9_-]{6,})/);
+      if(m) id = m[2];
+    }
+  }
+  if(id
