@@ -59,7 +59,7 @@ details{margin:6px 0}summary{font-weight:700;cursor:pointer}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <main>
 <header class="sign"><h1>Trouble Flower</h1>
-<p class="sub">a little flower shop for big feelings 🌸 pick flowers, tie a ribbon, write a note, send it to anyone</p></header>
+<p class="sub">a little flower shop for big feelings, pick flowers, tie a ribbon, write a note, send it to anyone</p></header>
 <nav id="nav"></nav>
 
 <section id="s-make">
@@ -78,7 +78,7 @@ details{margin:6px 0}summary{font-weight:700;cursor:pointer}
   <div class="ph" id="ph"></div>
   <label class="row" style="font-weight:400"><input type="checkbox" id="pub" checked style="width:auto"> show it in the public Browse page</label>
   <p class="msg" id="mk"></p>
-  <button class="go" id="send">Send bouquet 💌</button>
+  <button class="go" id="send">Send bouquet </button>
  </div>
 </section>
 
@@ -99,7 +99,7 @@ details{margin:6px 0}summary{font-weight:700;cursor:pointer}
   <details open><summary>How do I send a bouquet?</summary>Pick flowers, write your note, add photos if you like, then press Send. You get a link to share with anyone.</details>
   <details><summary>Who can see my bouquet?</summary>Anyone with your link can open it. If “show in Browse” is on, other people can find it in the public garden too. Photos and notes are visible to them, so don’t share anything private.</details>
   <details><summary>Can I delete a bouquet?</summary>Not yet. Tell us below with the link and we’ll remove it.</details>
-  <details><summary>Why can’t I post?</summary>Public posting needs you to be signed in to claude.ai when you open this page. Otherwise bouquets are saved only on your device.</details>
+  <details><summary>Why can’t I post?</summary>Public posting needs you to be signed in to when you open this page. Otherwise bouquets are saved only on your device.</details>
  </div>
  <div class="card"><b>Ask for help or say hi</b> <small>(messages here are public, so keep private info out)</small>
   <label for="sn">Your name (optional)</label><input id="sn" maxlength="40">
@@ -215,8 +215,8 @@ $('ph').onclick=e=>{const i=e.target.dataset.i;if(i!=null){photos.splice(+i,1);s
 
 /* send */
 $('send').onclick=async()=>{
- if(!sel.length){$('mk').textContent='Pick at least one flower first 🌷';return}
- const txt=$('txt').value.trim();if(!txt){$('mk').textContent='Write a little note first ✏️';return}
+ if(!sel.length){$('mk').textContent='Pick at least one flower first ';return}
+ const txt=$('txt').value.trim();if(!txt){$('mk').textContent='Write a little note first ';return}
  const n={id:Math.random().toString(36).slice(2,8)+Date.now().toString(36),from:$('from').value.trim()||'someone',to:$('to').value.trim()||'you',text:txt,flowers:sel.slice(),seed:bseed,rb:{c:rb.c,d:rb.d},photos:photos.slice(),pub:$('pub').checked,t:Date.now()};
  $('mk').textContent='Sending…';let saved=false;
  if(db){try{await db.collection('notes').doc(n.id).set(n);saved=true}catch(e){}}
@@ -239,12 +239,12 @@ async function share(id){const u=location.href.split('#')[0]+'#n-'+id;
  try{await navigator.clipboard.writeText(u);m='Link copied! Anyone can open it.'}catch(e){}$('shm').textContent=m;$('shr').scrollIntoView({block:'center'})}
 async function openId(id){let n=notes.find(x=>x.id===id)||mine.find(x=>x.id===id);
  if(!n&&db){try{const d=await db.collection('notes').doc(id).get();if(d.exists)n={id,...d.data()}}catch(e){}}
- if(n)showNote(n,'');else{go('view');$('s-view').innerHTML='<p class="card">Hmm, we can’t find that bouquet. It may need you to be signed in to claude.ai to see it.</p>'}}
+ if(n)showNote(n,'');else{go('view');$('s-view').innerHTML='<p class="card">Hmm, we can’t find that bouquet. It may need you to be signed in to see it.</p>'}}
 
 /* cards */
 function card(n){return `<div class="card" data-id="${esc(n.id)}"><div class="mini">${bq((n.flowers||[]).slice(0,12),n.seed,n.rb)}</div><div><b>${esc(n.from)}</b> → <b>${esc(n.to)}</b></div><div>${esc((n.text||'').slice(0,90))}${(n.text||'').length>90?'…':''}</div></div>`}
 function renderFeed(){const l=notes.filter(n=>n.pub!==false);
- $('bst').textContent=db?(l.length?'The public garden 🌻 tap a bouquet to open it':'No bouquets yet. Be the first!'):'Not signed in: showing only bouquets from this device.';
+ $('bst').textContent=db?(l.length?'The public garden tap a bouquet to open it':'No bouquets yet. Be the first!'):'Not signed in: showing only bouquets from this device.';
  $('feed').innerHTML=(db?l:mine).map(card).join('')}
 function renderHist(){$('hfeed').innerHTML=mine.length?mine.map(card).join(''):'<p class="card">Nothing sent yet.</p>'}
 ['feed','hfeed'].forEach(i=>$(i).onclick=e=>{const c=e.target.closest('[data-id]');if(c)openId(c.dataset.id)});
@@ -252,7 +252,7 @@ function renderHist(){$('hfeed').innerHTML=mine.length?mine.map(card).join(''):'
 /* support */
 $('ss').onclick=async()=>{const m=$('sm').value.trim();if(!m){$('sms').textContent='Type a message first.';return}
  let ok=false;if(db){try{await db.collection('support').doc('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).set({name:$('sn').value.trim(),msg:m,t:Date.now()});ok=true}catch(e){}}
- $('sms').textContent=ok?'Thank you! We got it 💛':'Couldn’t send it from here. Please sign in to claude.ai and try again.';if(ok)$('sm').value=''};
+ $('sms').textContent=ok?'Thank you! We got it ':'Couldn’t send it from here. Please sign in to and try again.';if(ok)$('sm').value=''};
 
 /* shared database (when the viewer is signed in) */
 let tm=setTimeout(()=>{$('bst').textContent='Not signed in: showing only bouquets from this device.'},10000);
