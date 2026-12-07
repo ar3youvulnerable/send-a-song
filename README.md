@@ -1,83 +1,74 @@
 # Trouble Flower
 
-Send your loved ones a message with your images/photos attached on the bouquet. Write them a letter containing how much you love them.
+A little flower shop for big feelings. Pick flowers, tie a ribbon, write a note, add photos, and send the bouquet to anyone with a link. Bouquets can also appear in a public Browse page, and there is a Support page for questions and messages.
 
-## Features
+The page is a single static HTML file. Shared data (bouquets and support messages) is stored in Upstash Redis through one small Vercel function.
 
-- Send a message to a person, or to "someone"
-- Send with your name or anonymously
-- Create a bouquet of flowers with your favourite ones
-- Messages are shown in a kid-handwriting font, with each word slightly tilted
-- Browse page with all messages, and a History page with the ones you sent
-- Light and dark mode, and a mobile-friendly layout
-- A single file with no build step and no dependencies
-
-## Project structure
+## Project layout
 
 ```
-sendasong/
-├── index.html   # the whole site: HTML, CSS and JavaScript
+trouble-flower/
+├── api/
+│   └── db.js          # Vercel function: stores and reads bouquets and messages
+├── public/
+│   ├── index.html     # the Trouble Flower page
+│   └── shim.js        # lets the page talk to /api/db
+├── package.json       # depends on @upstash/redis
 └── README.md
 ```
 
-## Run it locally
+## Deploy on Vercel
 
-YouTube blocks its player on pages opened as a local file and shows **Error 153**. Serve the page from a local web server instead:
+1. Put all the files above in a GitHub repository. Make sure `public/index.html` contains this line just above its main `<script>` tag:
 
-```bash
-python -m http.server 8000
-```
+   ```html
+   <script src="/shim.js"></script>
+   ```
 
-Then open `http://localhost:8000`.
+2. On [vercel.com](https://vercel.com), choose **Add New → Project** and import the repository. Leave the build settings as they are.
+3. Open the project's **Storage** tab, add **Upstash Redis** (the free plan is enough) and connect it to the project. Vercel adds the connection settings for you.
+4. Redeploy once so the database settings take effect.
 
-## Deploy
+Your site is now live at `https://<your-project>.vercel.app`.
 
-### Vercel
-1. Push this repo to GitHub.
-2. Go to [vercel.com](https://vercel.com), choose **Add New → Project**, and import the repo.
-3. Leave all settings as they are and press **Deploy**.
+## How it works
 
-### Other options
-GitHub Pages and Netlify also work. Any host that serves the page over `https://` is fine.
+- **Create:** choose up to 12 flowers, a ribbon colour and pattern, write a note, and optionally attach up to 3 photos (shrunk in the browser first).
+- **Share:** each bouquet gets a link like `https://<your-site>/#n-abc123`.
+- **Browse:** shows bouquets that were sent with "show it in the public Browse page" ticked. Private bouquets can still be opened by anyone who has the link.
+- **History:** the bouquets you sent from the current device (kept in the browser's local storage).
+- **Support:** an FAQ plus a public message board.
 
-## Storing messages
+## The API
 
-Right now messages are saved in each visitor's browser (`localStorage`), so everyone sees only their own messages. To make the Browse page public for all visitors, connect a backend such as Firebase, Supabase, or your own API.
+One endpoint, `/api/db`, with two collections: `notes` and `support`.
 
-In `index.html`, replace these two functions:
+| Request | What it does |
+| --- | --- |
+| `GET /api/db?col=notes&limit=60` | Newest public bouquets (photos left out to keep it light) |
+| `GET /api/db?col=notes&id=<id>` | One bouquet in full, including photos |
+| `PUT /api/db?col=notes&id=<id>` | Save a new bouquet (JSON body) |
+| `GET` / `PUT` with `col=support` | Same idea for support messages |
 
-```js
-async function loadAll() { /* fetch all messages from your backend */ }
-async function saveOne(m) { /* send one new message to your backend */ }
-```
+Server-side rules:
 
-Each message looks like this:
+- Text, names, flower names, ribbon settings and photos are validated and trimmed.
+- An existing bouquet can never be overwritten.
+- Each visitor is limited to 30 posts per 10 minutes.
+- Request bodies are limited to about 600 KB.
 
-```js
-{
-  id: "1700000000000-ab12c",
-  from: "Reese",        // sender name, can be empty
-  to: "Kai",          // recipient name, can be empty
-  anon: false,        // true if sent anonymously
-  link: "https://open.spotify.com/track/...",
-  msg: "your message",
-  ts: 1700000000000   // timestamp in milliseconds
-}
-```
+## Run it on your own computer (optional)
 
-## Before going public
+The Vercel setup needs a database, so it can't run on its own locally. Use the Node server instead:
 
-- Add moderation, since messages are public. At the least, add a way to report and remove messages.
-- Add rate limiting or a captcha to stop spam.
-- Messages are escaped before they are shown, so HTML in a message can't run. Keep this when you change the rendering code.
-- Don't share private information in messages. The Support page says the same.
+1. Save `server.js` and your page as `index.html` in one folder.
+2. Run `node server.js` (Node 16 or newer).
+3. Open `http://localhost:3000`.
 
-## Customizing
+That version saves data in a `data.json` file next to the server.
 
-- **Fonts:** the handwriting font is Gaegu, with Patrick Hand as a fallback. Change `--kid` in the CSS.
-- **Colors:** edit the variables at the top of the `<style>` block. The dark theme uses the `prefers-color-scheme: dark` block.
-- **Message length:** change `maxlength="400"` on the message box.
+## Good to know
 
-## License
-
-MIT. Use it however you like.
+- Anyone with a link can open a bouquet, and public bouquets and support messages are visible to everyone. Don't post anything private.
+- There is no delete button yet. To remove a post, delete its keys (for example `notes:<id>`) in the Upstash console.
+- The page keeps a copy of your sent bouquets in the browser, so History is per device.
