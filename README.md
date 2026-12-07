@@ -1,28 +1,16 @@
-# sendasong
+# Trouble Flower
 
-Send someone a song with a handwritten-style message. Paste a Spotify or YouTube link, write a few words, and it shows up on a public feed, either with your name or anonymously.
-
-Inspired by sites like sendthesong.
+Send your loved ones a message with your images/photos attached on the bouquet. Write them a letter containing how much you love them.
 
 ## Features
 
-- Send a song with a message to a named person, or to "someone"
+- Send a message to a person, or to "someone"
 - Send with your name or anonymously
-- Paste a Spotify or YouTube link and the player loads right away, so you can hear it before sending
-- Songs play on the page (Spotify and YouTube embeds)
+- Create a bouquet of flowers with your favourite ones
 - Messages are shown in a kid-handwriting font, with each word slightly tilted
 - Browse page with all messages, and a History page with the ones you sent
 - Light and dark mode, and a mobile-friendly layout
 - A single file with no build step and no dependencies
-
-## Supported links
-
-| Platform | Examples |
-|---|---|
-| Spotify | `open.spotify.com/track/...`, `/album/...`, `/playlist/...`, `/episode/...` |
-| YouTube | `youtube.com/watch?v=...`, `youtu.be/...`, `youtube.com/shorts/...`, `music.youtube.com/watch?v=...` |
-
-Spotify players give listeners who aren't logged in a 30-second preview. YouTube plays the full song.
 
 ## Project structure
 
